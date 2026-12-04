@@ -1,51 +1,51 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://statisticsnorway.github.io/ssb-metodebiblioteket/bidra.html</loc>
-    <lastmod>2026-11-16T12:18:24.799Z</lastmod>
-  </url>
-  <url>
     <loc>https://statisticsnorway.github.io/ssb-metodebiblioteket/rogpython.html</loc>
-    <lastmod>2026-11-16T12:18:24.800Z</lastmod>
-  </url>
-  <url>
-    <loc>https://statisticsnorway.github.io/ssb-metodebiblioteket/index.html</loc>
-    <lastmod>2026-11-16T12:18:24.799Z</lastmod>
-  </url>
-  <url>
-    <loc>https://statisticsnorway.github.io/ssb-metodebiblioteket/catalog.html</loc>
-    <lastmod>2026-11-16T12:18:24.799Z</lastmod>
-  </url>
-  <url>
-    <loc>https://statisticsnorway.github.io/ssb-metodebiblioteket/catalogue_est.html</loc>
-    <lastmod>2026-11-16T12:18:24.799Z</lastmod>
-  </url>
-  <url>
-    <loc>https://statisticsnorway.github.io/ssb-metodebiblioteket/catalogue_edit.html</loc>
-    <lastmod>2026-11-16T12:18:24.799Z</lastmod>
-  </url>
-  <url>
-    <loc>https://statisticsnorway.github.io/ssb-metodebiblioteket/catalogue_sesong.html</loc>
-    <lastmod>2026-11-16T12:18:24.799Z</lastmod>
-  </url>
-  <url>
-    <loc>https://statisticsnorway.github.io/ssb-metodebiblioteket/catalogue_conf.html</loc>
-    <lastmod>2026-11-16T12:18:24.799Z</lastmod>
+    <lastmod>2026-12-04T11:02:34.902Z</lastmod>
   </url>
   <url>
     <loc>https://statisticsnorway.github.io/ssb-metodebiblioteket/prosess.html</loc>
-    <lastmod>2026-11-16T12:18:24.800Z</lastmod>
+    <lastmod>2026-12-04T11:02:34.902Z</lastmod>
   </url>
   <url>
     <loc>https://statisticsnorway.github.io/ssb-metodebiblioteket/enhetstester.html</loc>
-    <lastmod>2026-11-16T12:18:24.799Z</lastmod>
+    <lastmod>2026-12-04T11:02:34.902Z</lastmod>
+  </url>
+  <url>
+    <loc>https://statisticsnorway.github.io/ssb-metodebiblioteket/index.html</loc>
+    <lastmod>2026-12-04T11:02:34.902Z</lastmod>
   </url>
   <url>
     <loc>https://statisticsnorway.github.io/ssb-metodebiblioteket/daplalab.html</loc>
-    <lastmod>2026-11-16T12:18:24.799Z</lastmod>
+    <lastmod>2026-12-04T11:02:34.902Z</lastmod>
+  </url>
+  <url>
+    <loc>https://statisticsnorway.github.io/ssb-metodebiblioteket/catalogue_est.html</loc>
+    <lastmod>2026-12-04T11:02:34.902Z</lastmod>
+  </url>
+  <url>
+    <loc>https://statisticsnorway.github.io/ssb-metodebiblioteket/bidra.html</loc>
+    <lastmod>2026-12-04T11:02:34.902Z</lastmod>
   </url>
   <url>
     <loc>https://statisticsnorway.github.io/ssb-metodebiblioteket/status.html</loc>
-    <lastmod>2026-11-16T12:18:24.800Z</lastmod>
+    <lastmod>2026-12-04T11:02:34.902Z</lastmod>
+  </url>
+  <url>
+    <loc>https://statisticsnorway.github.io/ssb-metodebiblioteket/catalogue_conf.html</loc>
+    <lastmod>2026-12-04T11:02:34.902Z</lastmod>
+  </url>
+  <url>
+    <loc>https://statisticsnorway.github.io/ssb-metodebiblioteket/catalog.html</loc>
+    <lastmod>2026-12-04T11:02:34.902Z</lastmod>
+  </url>
+  <url>
+    <loc>https://statisticsnorway.github.io/ssb-metodebiblioteket/catalogue_sesong.html</loc>
+    <lastmod>2026-12-04T11:02:34.902Z</lastmod>
+  </url>
+  <url>
+    <loc>https://statisticsnorway.github.io/ssb-metodebiblioteket/catalogue_edit.html</loc>
+    <lastmod>2026-12-04T11:02:34.902Z</lastmod>
   </url>
 </urlset>
