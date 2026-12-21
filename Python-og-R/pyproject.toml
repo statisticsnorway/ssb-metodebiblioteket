@@ -6,7 +6,7 @@ authors = [
     {name = "sjentoft",email = "susiejentoft@gmail.com"}
 ]
 readme = "README.md"
-requires-python = "<4.0,>=3.10"
+requires-python = "<4.0,>=3.12"
 dependencies = [
     "ssb-fagfunksjoner (>=1.1.2,<2.0.0)",
     "rwrapr (>=0.9.1,<0.10.0)",
