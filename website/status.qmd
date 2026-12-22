@@ -35,7 +35,7 @@ suppressWarnings(library(testthat))
 source("../internal/check_funcs.R")
 
 # Date for scraped data
-dato <- "2025-12-18"
+dato <- "2026-12-22"
 run_scraping <- FALSE
 if (run_scraping){
   dato <- Sys.Date()
