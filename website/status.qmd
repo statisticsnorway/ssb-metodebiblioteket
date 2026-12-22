@@ -23,7 +23,7 @@ library(base64enc)
 library(stringr)
 library(magrittr)
 library(kableExtra)
-library(metodebiblioteket)
+# library(metodebiblioteket)
 
 suppressMessages(
 library(ggplot2),
