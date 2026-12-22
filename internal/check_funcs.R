@@ -3,7 +3,18 @@ get_bad_links <- function(katalog_path){
   katalog <- utils::read.csv(katalog_path)
   bad_links <- NULL
   for (i in 1:nrow(katalog)){
-    r <- httr::GET(katalog$url[i])
+    if (is.null(katalog$url[i]) || katalog$url[i] == "") next
+    
+    r <- tryCatch({
+      httr::GET(katalog$url[i])
+    }, error = function(e) {
+      NULL
+    })
+    
+    if (is.null(r)) {
+      next
+    }
+    
     if (httr::status_code(r) == 404){
       bad_links <- c(bad_links, i)
     }
