@@ -5,6 +5,39 @@ if (Sys.getenv("GITHUB_PAT") == ""){
 }
 
 
+#' Robust GET wrapper with automatic rate limit handling
+#'
+#' @param url API URL
+#' @param github_token GitHub token
+#' @param ... other arguments passed to httr::GET
+#'
+#' @return httr response object
+github_get <- function(url, github_token = Sys.getenv("GITHUB_PAT"), ...) {
+  repeat {
+    response <- httr::GET(url, httr::add_headers(Authorization = paste0("Bearer ", github_token)), ...)
+    
+    headers <- httr::headers(response)
+    remaining <- as.numeric(headers[["x-ratelimit-remaining"]])
+    reset <- as.numeric(headers[["x-ratelimit-reset"]])
+    status <- httr::status_code(response)
+    
+    if (!is.na(remaining)) {
+      if (status %in% c(403, 429) || remaining <= 2) {
+        if (!is.na(reset)) {
+          sleep_time <- max(1, reset - as.numeric(Sys.time())) + 10
+          reset_time_formatted <- format(as.POSIXct(reset, origin="1970-01-01"), "%H:%M:%S")
+          message(paste0("Rate limit nesten nådd eller passert (gjenstående: ", remaining, "). ",
+                         "Sover i ", round(sleep_time / 60, 1), " minutter til reset klokken ", reset_time_formatted, "..."))
+          Sys.sleep(sleep_time)
+          next # Prøv API-kallet på nytt
+        }
+      }
+    }
+    return(response)
+  }
+}
+
+
 #' Get url to R, python and ipynb in a repo
 #'
 #' @param repo Name of the repo (at StatisticsNorway)
@@ -14,7 +47,7 @@ if (Sys.getenv("GITHUB_PAT") == ""){
 #' @return list of 3 elements: R files, python files and notebook files.
 get_repo_urls <- function(repo, github_token, silent = TRUE){
   url <- paste0("https://api.github.com/repos/statisticsnorway/", repo, "/contents")
-  response <- httr::GET(url, httr::add_headers(Authorization = paste0("Bearer ", github_token)))
+  response <- github_get(url, github_token = github_token)
   contents <- httr::content(response)
   if (!is.null(contents$message)){
     if (!silent){
@@ -65,7 +98,7 @@ get_urls <- function(repos, github_token, silent=TRUE){
 
 get_repo_tree <- function(repo, branch) {
   url <- paste0("https://api.github.com/repos/statisticsnorway/", repo, "/git/trees/", branch, "?recursive=1")
-  response <- httr::GET(url, httr::add_headers(Authorization = paste0("Bearer ", Sys.getenv("GITHUB_PAT"))))
+  response <- github_get(url)
   
   if (httr::status_code(response) == 200) {
     content <- httr::content(response, as = "text", encoding = "UTF-8")
@@ -98,7 +131,7 @@ check_func <- function(func, url_data, github_token, type = "R", silent = TRUE){
   counts <- matrix(data=NA, nrow=nrow(urls), length(func))
   for (i in 1:nrow(urls)){
     if (!silent) print(paste0("Checking url: ", urls$url[i]))
-    response <- httr::GET(urls$url[i], httr::add_headers(Authorization = paste0("Bearer ", github_token)))
+    response <- github_get(urls$url[i], github_token = github_token)
     if (status_code(response) == 404) next()
     file_content <- content(response)$content
     function_code <- rawToChar(base64enc::base64decode(file_content))
@@ -136,8 +169,7 @@ get_repos <- function(github_token = Sys.getenv("GITHUB_PAT"), type = "all"){
   while (TRUE) {
     
     # Send the GET request to retrieve the organization's repositories for the current page
-    response <- httr::GET(url, httr::add_headers(Authorization = paste0("Bearer ", github_token)),
-                    query = list(per_page = 100, page = page))
+    response <- github_get(url, github_token = github_token, query = list(per_page = 100, page = page))
     
     # Extract names
     if (httr::http_type(response) == "application/json") {
@@ -171,9 +203,7 @@ get_repos <- function(github_token = Sys.getenv("GITHUB_PAT"), type = "all"){
 # from dapla-kompetanse
 get_repo_info <- function(repo){
   url <- paste0("https://api.github.com/repos/statisticsnorway/", repo)
-  response <- httr::GET(url, httr::add_headers(
-    Authorization = paste0("Bearer ", Sys.getenv("GITHUB_PAT")))
-  )
+  response <- github_get(url)
   if (httr::status_code(response) == 200){
     repo_info <- jsonlite::fromJSON(httr::content(response, as = "text"))
     branch <- repo_info$default_branch
@@ -185,7 +215,7 @@ get_repo_info <- function(repo){
 }
 
 find_functions <- function(repos_to_check){
-
+  
   # Collect functions to find from katalog
   katalog <- read.csv("data/katalogdata.csv")
   cond_r <- grepl("^rfunc", katalog$keyword)
@@ -193,7 +223,7 @@ find_functions <- function(repos_to_check){
   
   r_funcs <- katalog$func[cond_r]
   py_funcs <- katalog$func[cond_py]
-
+  
   # Set up datasets
   r_data <- create_empty_data(r_funcs, repos_to_check)
   py_data <- create_empty_data(py_funcs, repos_to_check)
@@ -206,59 +236,67 @@ find_functions <- function(repos_to_check){
   for (i in 1:n){
     r <- repos_to_check[i]
     
-    # get branch name
-    info <- get_repo_info(r)
-    
-    # Get structure of repo and identify R and python files (and ipynb)
-    tree <- get_repo_tree(r, branch = info[1])
-    r_urls <- fetch_url(tree, type ="R")
-    py_urls <- fetch_url(tree, type = "python")
-    nb_urls <- fetch_url(tree, type = "nb")
-    
-    # Check for functions in the R files
-    if (length(r_urls) > 0){
-      for (u in r_urls){
-        code <- fetch_code(u)
-        func_in_code <- sapply(r_funcs, FUN=in_code, code=code)
-        r_data[func_in_code, i] <- 1
-      }
-    }
-    
-    # Check for functions in the python files
-    if (length(py_urls) > 0){ 
-      for (u in py_urls){
-        code <- fetch_code(u)
-        func_in_code <- sapply(py_funcs, FUN=in_code, code=code)
-        py_data[func_in_code, i] <- 1
-      }
-    }
-    
-    # Check for functions in the ipynb files
-    if (length(nb_urls) > 0){ 
-      for (u in nb_urls){
-        code <- fetch_code(u)
-        
-        func_in_code <- sapply(r_funcs, FUN=in_code, code=code)
-        r_data[func_in_code, i] <- 1
-        
-        func_in_code <- sapply(py_funcs, FUN=in_code, code=code)
-        py_data[func_in_code, i] <- 1
-      }
-    }
-    
-    # Wait if 50 urls have been called (to avoid rate limit)
-    if (i%%50 == 0){
-      rate_limit_info <- check_rate_limit()
-      print("Rate limit information: ")
-      print(rate_limit_info)
+    # Pakk inn hele prosesseringen av dette repoet i en tryCatch-blokk
+    tryCatch({
+      # Hent info om gren (branch) og sjekk om repoet er gyldig/tomt
+      info <- get_repo_info(r)
       
-      if (rate_limit_info$remaining < 1200){
-        newtime = Sys.time() + 45*60
-        newtime_format = format(newtime, "%H:%M")
-        print(paste0("Sleeping for 45 minutes, process will start up at approx. ", newtime_format))
-        Sys.sleep(2700) # sleep for 45 mins
+      if (is.null(info) || info[1] == "invalid" || info[2] == "0") {
+        message(paste0("Advarsel: Skipper ugyldig eller tomt repo: ", r))
+        next
       }
-    }
+      
+      # Get structure of repo and identify R and python files (and ipynb)
+      tree <- get_repo_tree(r, branch = info[1])
+      if (is.null(tree)) {
+        message(paste0("Advarsel: Kunne ikke hente filtre for repo: ", r))
+        next
+      }
+      
+      r_urls <- fetch_url(tree, type ="R")
+      py_urls <- fetch_url(tree, type = "python")
+      nb_urls <- fetch_url(tree, type = "nb")
+      
+      # Check for functions in the R files
+      if (length(r_urls) > 0){
+        for (u in r_urls){
+          code <- fetch_code(u)
+          if (!is.null(code)) {
+            func_in_code <- sapply(r_funcs, FUN=in_code, code=code)
+            r_data[func_in_code, i] <- 1
+          }
+        }
+      }
+      
+      # Check for functions in the python files
+      if (length(py_urls) > 0){ 
+        for (u in py_urls){
+          code <- fetch_code(u)
+          if (!is.null(code)) {
+            func_in_code <- sapply(py_funcs, FUN=in_code, code=code)
+            py_data[func_in_code, i] <- 1
+          }
+        }
+      }
+      
+      # Check for functions in the ipynb files
+      if (length(nb_urls) > 0){ 
+        for (u in nb_urls){
+          code <- fetch_code(u)
+          if (!is.null(code)) {
+            func_in_code <- sapply(r_funcs, FUN=in_code, code=code)
+            r_data[func_in_code, i] <- 1
+            
+            func_in_code <- sapply(py_funcs, FUN=in_code, code=code)
+            py_data[func_in_code, i] <- 1
+          }
+        }
+      }
+    }, error = function(e) {
+      # Hvis noe feiler underveis, skriv ut en advarsel og fortsett til neste repo
+      warning(paste0("Feil oppstod under skraping av repo '", r, "'. Går videre. Feilmelding: ", e$message))
+    })
+    
     print(paste0("Scraping ", r, " completed (", i, "/", n, ")"))
   }
   
@@ -268,7 +306,7 @@ find_functions <- function(repos_to_check){
 
 
 in_code <- function(func, code){
-  found <- grepl(paste0(func,"\\("), code)
+  found <- grepl(paste0(func,"\\("), code, useBytes = TRUE)
   found
 }
 
@@ -282,7 +320,7 @@ create_empty_data <- function(func_list, repo_list){
 
 
 fetch_code <- function(url, github_token = Sys.getenv("GITHUB_PAT")){
-  response <- httr::GET(url, httr::add_headers(Authorization = paste0("Bearer ", github_token)))
+  response <- github_get(url, github_token = github_token)
   if (httr::status_code(response) == 200){
     file_content <- httr::content(response)$content
     function_code <- rawToChar(base64enc::base64decode(file_content))
